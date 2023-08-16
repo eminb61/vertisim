@@ -1,6 +1,10 @@
 import time
 from sim_setup import SimSetup
+import os
+from pathlib import Path
 import re
+
+cwd = Path.cwd()
 
 
 # ------------------------ Inputs ------------------------
@@ -10,8 +14,9 @@ def loop_input(passenger_arrival_mu,
                aircraft_arrival_mu,
                passenger_interarrival_constant,
                aircraft_interarrival_constant,
+               charge_time_mu,
+               charge_time_constant,
                waiting_time_threshold,
-               charge_time,
                vertiport_layout,
                only_aircraft_sim):
     sim_params = {
@@ -20,18 +25,16 @@ def loop_input(passenger_arrival_mu,
         'departure_priority': 1,  # Lower the value higher the priority
         'simultaneous_taxi_and_take_off': True,
         'initial_parking_occupancy': 0,  # Rate of the parking spaces that are occupied with aircraft at the beginning of the sim.
-        'save_trajectories': False,  # If True, then the simulator will save the trajectories of the aircraft and passengers.
-        'num_initial_passengers': 0,  # #of passengers at the vertiport at the beginning of the simulation.
-        'random_seed': 42,
+        'num_initial_passengers': 0,   # TODO: of passengers at the vertiport at the beginning of the simulation.
+        'random_seed': 41,
         'max_passenger_waiting_time': waiting_time_threshold,  # seconds
         'interuptive_approach': False,
+        'save_trajectories': True, # If True, then the simulator will save the trajectories of the aircraft and passengers.
         # For more details see the paper section ..., #TODO: Not implemented yet. Keep it False.
-        'only_aircraft_simulation': only_aircraft_sim,
-        # If True, then the simulation will only simulate aircraft turnaround.
+        'only_aircraft_simulation': only_aircraft_sim,  # If True, then the simulation will only simulate aircraft turnaround.
         'default_aircraft': True,  # If True, then the simulation will use the default aircraft parameters.
         'verbose': False,  # If True, then the simulation will print the simulation output and performance metrics.
         'battery_model_sim': False  # If True, then the simulation will use the battery model.
-
         # 'aircraft_assignment_rule_1': True,  # If True, then the simulator will use rule 1 for aircraft assignment. (
         #                                      # Assign the least capacity aircraft that can complete the mission)
         # 'aircraft_assignment_rule_2': False  # If True, then the simulator will use rule 2 for aircraft assignment. (
@@ -41,17 +44,15 @@ def loop_input(passenger_arrival_mu,
     # Network and Trips
     # -----------------
     network_and_demand = {
-        'vertiport_network_file_path': '/Users/eminburakonat/Google Drive/Research/UAM/8. Vertiport '
-                                       'Simulation/vertiSim_dev/vertisim/input/vertiport_network_two.csv',
+        'vertiport_network_file_path': f'{str(cwd)}/input/vertiport_network_full.csv',
 
         # DEMAND FILES.
         # ---------------------------------------------------------------
         # If these are not None, then the demand is read from these files.
         # If these are None, then the artificial demand is generated.
-        # Priority is given to the demand files. Use a full path. If None, passenger_arrival_generator will be used
-        'passenger_arrival_schedule_file_name': None,
-        # Use a full path. If None, aircraft_arrival_generator will be used.
-        'aircraft_arrival_schedule_file_name': None,
+        # Priority is given to the demand files.
+        'passenger_arrival_schedule_file_name': None,  # Use a full path. If None, passenger_arrival_generator will be used
+        'aircraft_arrival_schedule_file_name': None,  # Use a full path. If None, aircraft_arrival_generator will be used.
 
         # ARTIFICIAL PASSENGER DEMAND GENERATION
         # --------------------------------------
@@ -60,11 +61,11 @@ def loop_input(passenger_arrival_mu,
         # depending on the distribution you use.
         'passenger_arrival_process': {
             'passenger_interarrival_constant': passenger_interarrival_constant,  # If not None, then the passenger arrival process will be created by the constant.
-            'num_passengers': 400,  # Number of passengers to be generated
+            'num_passengers': 200,  # Number of passengers to be generated
             'passenger_arrival_distribution': {
                 'distribution_name': 'expon',
                 'parameters': {
-                    'scale': passenger_arrival_mu  # seconds
+                    'scale': 3600/passenger_arrival_mu  # seconds
                     # 'param3': None,
                     # 'param4': None
                 },
@@ -104,7 +105,7 @@ def loop_input(passenger_arrival_mu,
                 # }
             },
             'aircraft_interarrival_constant': aircraft_interarrival_constant,  # If not None, then the aircraft arrival process will be created by the constant.
-            'num_aircraft': 1500,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
+            'num_aircraft': 100,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
             'num_passengers': None,  # If num_aircraft is defined, this can be None because num_aircraft will overwrite. 
             'min_init_soc': 20,  # Minimum initial SOC of the aircraft at the arrival to the vertiport
             'max_init_soc': 50,  # Maximum initial SOC of the aircraft at the arrival to the vertiport
@@ -124,11 +125,10 @@ def loop_input(passenger_arrival_mu,
     # Vertiport parameters
     # --------------------
     vertiport_params = {
-        'vertiport_layout_file_path': '/Users/eminburakonat/Google Drive/Research/UAM/8. Vertiport '
-                                      'Simulation/vertiSim_dev/vertisim/input/skyport_layouts/skyport_layout.xls',
+        'vertiport_layout_file_path': f'{str(cwd)}/input/skyport_layouts/skyport_layout.xls',
         'layout': vertiport_layout,
-        'num_security_check_servers': 20,
-        'num_chargers': int(re.findall(r'\d+', vertiport_layout)[-1]),
+        'num_security_check_servers': 12,
+        'num_chargers': 20,
         'charger_max_charge_rate': 480,  # kW # TODO: Utilize this parameter when creating battery model.
         'charger_efficiency': 0.90,
         'shared_charger_sets': None
@@ -144,8 +144,7 @@ def loop_input(passenger_arrival_mu,
     # --------------------
     # Time parameters should be a constant or a distribution. One should be None, the other should be provided.
     passenger_params = {
-        'randomize_constants': False,
-        # If true, the constants will be randomized. If false, the constants will be used as
+        'randomize_constants': False,  # If true, the constants will be randomized. If false, the constants will be used as
         # it is.
         'car_to_entrance_walking_time_constant': 0,  # secs
         'car_to_entrance_walking_time_dist': None,
@@ -171,6 +170,11 @@ def loop_input(passenger_arrival_mu,
         'deboard_aircraft_and_walk_to_exit_dist': None,
     }
 
+    numbers = re.findall(r'\d+', vertiport_params['layout'])
+    if numbers[1] != '1':
+        ground_taxi_speed = 5  # ft/sec
+    else:
+        ground_taxi_speed = 10**10  # ft/sec
     # Aircraft parameters
     # -------------------
     aircraft_params = {
@@ -184,7 +188,7 @@ def loop_input(passenger_arrival_mu,
 
         # TAKE-OFF, LANDING, AND TURNAROUND TIME PARAMETERS
         # ------------------------------------------------
-        'ground_taxi_speed': 3.67,  # ft/s
+        'ground_taxi_speed': ground_taxi_speed,  # ft/s
         'time_passenger_embark_disembark': 60 * 0,  # secs
         'time_pre_charging_processes': 0,  # sec
         'time_charging_plug_disconnection': 0,  # sec
@@ -209,14 +213,14 @@ def loop_input(passenger_arrival_mu,
         # complete the mission. To use this feature, battery model parameters and aircraft energy consumption data need to
         # be given. The energy requirement is computed with the model that Sridhar et. al. developed. TODO: Add link
 
-        'time_charging': None,  # constant sec  # If None charging_time_dist will be used.
-    # Prob. dist. name and the parameter variable names should be consistent with the reference:
-    # https://docs.scipy.org/doc/scipy/reference/stats.html. You may need to add/remove some parameters
-    # depending on the distribution you use.
+        'time_charging': charge_time_constant,  # constant sec  # If None charging_time_dist will be used.
+        # Prob. dist. name and the parameter variable names should be consistent with the reference:
+        # https://docs.scipy.org/doc/scipy/reference/stats.html. You may need to add/remove some parameters
+        # depending on the distribution you use.
         'charging_time_dist': {
             'distribution_name': 'expon',
             'parameters': {
-                'scale': charge_time
+                'scale': charge_time_mu
                 # 'param3': None,
                 # 'param4': None
             },
@@ -224,26 +228,25 @@ def loop_input(passenger_arrival_mu,
             'max_charge_duration': 60 * 30,  # sec. This parameter is used as the max charge time for the charging
             # time distribution generation.
         },
-        'aircraft_energy_consumption_data_folder_path': '/Users/eminburakonat/Google Drive/Research/UAM/8. Vertiport '
-                                                        'Simulation/vertiSim_dev/vertisim/input/aircraft_energy_consumption',
-        'min_reserve_soc': 20
-        # %  # This is the minimum acceptable SoC that the aircraft should have at the end of the mission.
+        'aircraft_energy_consumption_data_folder_path': f'{str(cwd)}/input/aircraft_energy_consumption',
+        'min_reserve_soc': 20  # This is the minimum acceptable SoC that the aircraft should have at the end of the mission.
     }
 
     output_params = {
-        'output_folder_path': '/Users/eminburakonat/Google Drive/Research/UAM/8. Vertiport Simulation/vertiSim_dev/vertisim/output/vertisim_paper_only_aircraft2',
+        'output_folder_path': f'{str(cwd.parent.parent)}/output/test_only_aircraft',
         'config_output_file_name': 'config',
-        'performance_metrics_output_file_name': 'performance_metrics'
+        'performance_metrics_output_file_name': 'performance_metrics',
     }
 
     # ----------------------------------------------------------
     start_time = time.time()
 
     SimSetup(sim_params=sim_params,
-             network_and_demand=network_and_demand,
-             vertiport_params=vertiport_params,
-             passenger_params=passenger_params,
-             aircraft_params=aircraft_params,
-             output_params=output_params,
-             sim_start_time=start_time
-             )
+            network_and_demand=network_and_demand,
+            vertiport_params=vertiport_params,
+            passenger_params=passenger_params,
+            aircraft_params=aircraft_params,
+            output_params=output_params,
+            sim_start_time=start_time
+            )
+
