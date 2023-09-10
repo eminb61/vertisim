@@ -2,6 +2,7 @@ import simpy
 import networkx as nx
 from typing import Any, Dict
 from utils.units import sec_to_ms
+from config import Resource
 from utils.distribution_generator import DistributionGenerator
 from utils.helpers import get_passenger_ids_from_passenger_list, calculate_passenger_consolidation_time
 from battery_model import BatteryModel
@@ -24,8 +25,7 @@ class VertiportManager:
                  passenger_distributions: Dict,
                  max_flight_waiting_time: int,
                  charging_interuption: bool,
-                 charger_efficiency: float,
-                 charger_max_charge_rate: float,
+                 vertiport_params: Dict,
                  min_reserve_soc: float,
                  event_saver: object):
         self.env = env
@@ -40,14 +40,15 @@ class VertiportManager:
         self.passenger_distributions = passenger_distributions
         self.max_flight_waiting_time = max_flight_waiting_time
         self.charging_interuption = charging_interuption
-        self.charger_efficiency = charger_efficiency
-        self.charger_max_charge_rate = charger_max_charge_rate
+        self.charger_efficiency = vertiport_params['charger_efficiency']
+        self.charger_max_charge_rate = vertiport_params['charger_max_charge_rate']
+        self.vertiport_params = vertiport_params
         self.min_reserve_soc = min_reserve_soc
         self.event_saver = event_saver
         self.charging_time_distribution = self.build_charging_time_distribution()
         self.aircraft_energy_consumption_data = aircraft_energy_consumption_data
         self.aircraft_battery_models = self.build_aircraft_battery_models(self.aircraft_fleet_specs)
-        self.taxi_resource = simpy.Resource(self.env, 1)
+        self.taxi_resources = self.create_taxi_resources()
         if not self.only_aircraft_simulation and self.max_flight_waiting_time is not False:
             self.env.process(self.check_passenger_max_waiting_time_threshold())
         # self.available_aircraft_store = simpy.FilterStore(self.env) # This is stored at vertiport class
@@ -79,8 +80,34 @@ class VertiportManager:
                 battery_size=aircraft_fleet_specs[aircraft_model]['battery_capacity']
             )
         return aircraft_battery_models
+    
+    def create_taxi_resources(self):
+        # return {
+        #     fato.id: Resource(
+        #         id=fato.id, resource=simpy.Resource(self.env, 1)
+        #     )
+        #     for fato in self.vertiport.fato_store.items
+        # }
+        resource = simpy.Resource(self.env, 1)
+        return {
+            fato.id: Resource(
+                id=fato.id, resource=resource
+            )
+            for fato in self.vertiport.fato_store.items
+        }
+    
+    def _get_fato_pads(self, parking_space: str) -> dict:
+        """Helper method to get available FATO pads when landing_fato_ids is None"""
+        available_fato_pads = {}
+        
+        for fato in self.vertiport.fato_store.items:
+            if nx.has_path(self.vertiport.vertiport_layout.G, fato.id, parking_space):
+                taxi_length = nx.dijkstra_path_length(self.vertiport.vertiport_layout.G,
+                                                    parking_space, fato.id)
+                available_fato_pads[fato.id] = taxi_length
+        return available_fato_pads                
 
-    def assign_fato(self, parking_space: str, rule: str = 'min') -> str:
+    def assign_fato(self, parking_space: str, operation: str, rule: str = 'min') -> str:
         """
         Finds a FATO pad for the given parking space with the given rule
 
@@ -97,14 +124,23 @@ class VertiportManager:
             assigned FATO ID for arriving aircraft
         """
         available_fato_pads = {}
-        for fato in self.vertiport.fato_store.items:
-            # If that edge exists reserve the FATO
-            if self.vertiport.vertiport_layout.G.has_edge(fato.fato_id, parking_space):
-                # FATO id's last digit needs to match with the parking pad's second to last digit
-                # if (fato.fato_id[-1] == parking_space[-2])
-                taxi_length = nx.dijkstra_path_length(self.vertiport.vertiport_layout.G,
-                                                      parking_space, fato.fato_id)
-                available_fato_pads[fato.fato_id] = taxi_length
+        
+        # Check for None condition first to reduce nesting
+        if self.vertiport_params['landing_fato_ids'] is None:
+            available_fato_pads = self._get_fato_pads(parking_space)
+        else:
+            if operation == 'arrival':
+                fato_ids = self.vertiport_params['landing_fato_ids']
+            elif operation == 'departure':
+                fato_ids = self.vertiport_params['takeoff_fato_ids']
+            else:
+                raise ValueError("Invalid operation specified")
+                
+            for fato_id in fato_ids:
+                if nx.has_path(self.vertiport.vertiport_layout.G, fato_id, parking_space):
+                    taxi_length = nx.dijkstra_path_length(self.vertiport.vertiport_layout.G,
+                                                        parking_space, fato_id)
+                    available_fato_pads[fato_id] = taxi_length
 
         # Find the key of shortest distance
         if rule == 'min':
@@ -119,7 +155,7 @@ class VertiportManager:
             priority = self.departure_priority
         else:
             raise ValueError("Operation type is not valid. Operation type should be 'arrival' or 'departure'.")
-        return assigned_fato_resource.fato_resource.request(priority=priority)
+        return assigned_fato_resource.resource.request(priority=priority)
 
     def call_fato_resource(self, assigned_fato_id: str) -> object:
         """
@@ -134,10 +170,10 @@ class VertiportManager:
 
         Returns
         -------
-        FatoResource class
+        Resource class
             Class object that provides the FATO resource by request.
         """
-        fato_list = [fato.fato_id for fato in self.vertiport.fato_store.items]
+        fato_list = [fato.id for fato in self.vertiport.fato_store.items]
         fato_index = fato_list.index(assigned_fato_id)
         return self.vertiport.fato_store.items[fato_index]
 
@@ -150,15 +186,15 @@ class VertiportManager:
         taxi_route_edges = self.generate_taxi_route_edges(taxi_route)
         return taxi_route, taxi_route_edges
 
-    def request_taxi_resource(self):
+    def request_taxi_resource(self, fato_id):
         if self.taxi_config.is_simultaneous_taxi_and_take_off_allowed == False:
-            return self.taxi_resource.request()
+            return self.taxi_resources[fato_id].resource.request()
         else:
             return None
 
-    def release_taxi_usage_request(self, taxi_usage_request):
+    def release_taxi_usage_request(self, taxi_usage_request, fato_id):
         if taxi_usage_request is not None:
-            self.taxi_resource.release(taxi_usage_request)
+            self.taxi_resources[fato_id].resource.release(taxi_usage_request)
 
     def generate_taxi_route_nodes(self, source: str, target: str) -> Union[list, float]:
         """
@@ -438,7 +474,7 @@ class VertiportManager:
         aircraft.parking_space_id = parking_space_id
 
         # Currently, vertiport manager assigns the closest FATO
-        assigned_fato_id = self.assign_fato(parking_space_id)
+        assigned_fato_id = self.assign_fato(parking_space=parking_space_id, operation='arrival')
 
         # Aircraft calls the FATO resource that will be requested.
         assigned_fato_resource = self.call_fato_resource(assigned_fato_id)
@@ -521,7 +557,7 @@ class VertiportManager:
         boarding_time = self.env.now    
         
         # Aircraft take off request
-        assigned_fato_id = self.assign_fato(aircraft.parking_space_id)
+        assigned_fato_id = self.assign_fato(parking_space=aircraft.parking_space_id, operation='departure')
 
         # Aircraft calls the FATO resource that will be requested.
         assigned_fato_resource = self.call_fato_resource(assigned_fato_id)
@@ -553,7 +589,7 @@ class VertiportManager:
         # Save FATO usage start time
         self.event_saver.update_fato_usage_tracker(fato_usage=1)
 
-        taxi_usage_request = self.request_taxi_resource()
+        taxi_usage_request = self.request_taxi_resource(fato_id=assigned_fato_id)
         if taxi_usage_request is not None:
             yield taxi_usage_request
 
@@ -605,9 +641,9 @@ class VertiportManager:
             )
         )
 
-        self.release_taxi_usage_request(taxi_usage_request)
+        self.release_taxi_usage_request(taxi_usage_request=taxi_usage_request, fato_id=assigned_fato_id)
         # Release the FATO
-        assigned_fato_resource.fato_resource.release(aircraft_fato_usage_request)
+        assigned_fato_resource.resource.release(aircraft_fato_usage_request)
 
         # Save FATO usage finish time
         self.event_saver.update_fato_usage_tracker(fato_usage=-1)

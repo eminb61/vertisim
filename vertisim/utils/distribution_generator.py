@@ -2,7 +2,9 @@ import scipy.stats as stats
 from typing import Dict, Union
 from utils.units import sec_to_ms
 from utils.helpers import set_seed
+import time
 import random
+import numpy as np
 
 # def pick_number(population, probabilities):
 #     """
@@ -20,7 +22,8 @@ class DistributionGenerator:
     def __init__(self, distribution_params: Dict, max_val_in_dist: Union[float, int]):
         self.distribution_params = distribution_params
         self.max_val_in_dist = max_val_in_dist
-        set_seed()
+        set_seed(seed=int(time.time() % 1 *1000000))
+        # set_seed()
         self.distribution = getattr(stats, self.distribution_params['distribution_name'])
         # self.population, self.probabilities = self.generate_distribution()
 
@@ -40,9 +43,11 @@ class DistributionGenerator:
         Picks a number from the distribution.
         :return:
         """
-        set_seed()
-        time = self.distribution.rvs(**self.distribution_params['parameters'], size=1)[0]
-        return round(max(0, time))
+        time_ = self.distribution.rvs(**self.distribution_params['parameters'], size=1)[0]
+        # set_seed(seed=int(time.time_ns()/100000000))
+        # time_ = np.random.exponential(**self.distribution_params['parameters'], size=1)[0]
+        # print(time_)
+        return round(max(0, time_))
 
 
 

@@ -91,7 +91,7 @@ class Aircraft:
         Request object
             FATO usage request
         """
-        return assigned_fato_resource.fato_resource.request(priority=priority)
+        return assigned_fato_resource.resource.request(priority=priority)
 
     def call_fato_resource(self, assigned_fato_id: str) -> object:
         """
@@ -106,7 +106,7 @@ class Aircraft:
 
         Returns
         -------
-        FatoResource class
+        Resource class
             Class object that provides the FATO resource by request.
         """
         fato_list = [fato.fato_id for fato in self.vertiport_manager.vertiport.fato_store.items]
@@ -163,7 +163,7 @@ class Aircraft:
             # Case that the FATO pad and parking space directly connected
             if operation_type == 'arrival':
                 # Release the TLOF pad resource after reaching to the parking space
-                assigned_fato_resource.fato_resource.release(aircraft_fato_usage_request)
+                assigned_fato_resource.resource.release(aircraft_fato_usage_request)
 
                 # Save FATO usage finish time
                 self.event_saver.update_fato_usage_tracker(fato_usage=-1)
@@ -215,7 +215,7 @@ class Aircraft:
 
             if operation_type == 'arrival':
                 # Release the FATO pad resource after reaching to the nextNode
-                assigned_fato_resource.fato_resource.release(aircraft_fato_usage_request)
+                assigned_fato_resource.resource.release(aircraft_fato_usage_request)
 
                 # Save FATO usage finish time
                 self.event_saver.update_fato_usage_tracker(fato_usage=-1)
@@ -336,7 +336,9 @@ class Aircraft:
         Get charging time - Two options: Constant charging time or draw a number from distribution
         """
         if self.time_charging is not None:
-            return max(time_passenger_embark_disembark, self.time_charging)
+            charge_time = max(time_passenger_embark_disembark, self.time_charging)
+            self.event_saver.save_aircraft_charging_time(self.tail_number, charge_time)
+            return charge_time
         charge_time = sec_to_ms(self.vertiport_manager.charging_time_distribution.pick_number_from_distribution())
         charge_time = max(time_passenger_embark_disembark, charge_time)
         self.event_saver.save_aircraft_charging_time(self.tail_number, charge_time)

@@ -2,8 +2,10 @@ import time
 from sim_setup import SimSetup
 import os
 from pathlib import Path
+import re
 
-cwd = os.getcwd()
+cwd = Path.cwd()
+
 
 # ------------------------ Inputs ------------------------
 # Simulation parameters
@@ -33,7 +35,7 @@ sim_params = {
 # Network and Trips
 # -----------------
 network_and_demand = {
-    'vertiport_network_file_path': f'{cwd}/input/vertiport_network_full.csv',
+    'vertiport_network_file_path': f'{str(cwd)}/input/vertiport_network_full.csv',
 
     # DEMAND FILES.
     # ---------------------------------------------------------------
@@ -94,14 +96,14 @@ network_and_demand = {
             # }
         },
         'aircraft_interarrival_constant': None,  # If not None, then the aircraft arrival process will be created by the constant.
-        'num_aircraft': 200,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
+        'num_aircraft': 120,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
         'num_passengers': None,  # If num_aircraft is defined, this can be None because num_aircraft will overwrite. 
         'min_init_soc': 20,  # Minimum initial SOC of the aircraft at the arrival to the vertiport
         'max_init_soc': 50,  # Maximum initial SOC of the aircraft at the arrival to the vertiport
         'aircraft_arrival_distribution': {
             'distribution_name': 'expon',
             'parameters': {
-                'scale': 3600/14  # seconds
+                'scale': 3600/30  # seconds
                 # 'param3': None,
                 # 'param4': None
             },
@@ -114,19 +116,21 @@ network_and_demand = {
 # Vertiport parameters
 # --------------------
 vertiport_params = {
-    'vertiport_layout_file_path': f'{cwd}/input/skyport_layouts/skyport_layout.xls',
-    'layout': 'clover_1_fato_4_park',
+    'vertiport_layout_file_path': f'{str(cwd)}/input/skyport_layouts/skyport_layout.xls',
+    'layout': 'linear_2_fato_10_park',
     'num_security_check_servers': 12,
-    'num_chargers': 4,
+    'num_chargers': 20,
     'charger_max_charge_rate': 480,  # kW # TODO: Utilize this parameter when creating battery model.
     'charger_efficiency': 0.90,
-    'shared_charger_sets': None
+    'shared_charger_sets': None,
     # # Note: PARK IDs should match with the excel/csv file PARK IDs.
     # shared_charger_sets = {
     #     1: ['PARK11', 'PARK12'],
     #     2: ['PARK12', 'PARK13'],
     #     3: ['PARK13', 'PARK14']
     # },
+    'landing_fato_ids': None, #['FATO1'],
+    'takeoff_fato_ids': None #['FATO2']    
 }
 
 # Passenger parameters
@@ -161,6 +165,12 @@ passenger_params = {
 
 # Aircraft parameters
 # -------------------
+numbers = re.findall(r'\d+', vertiport_params['layout'])
+if numbers[1] != '1':
+    ground_taxi_speed = 3.67 # 3.67  # ft/sec
+else:
+    ground_taxi_speed = 10**10  # ft/sec
+
 aircraft_params = {
     # DEFAULT AIRCRAFT PARAMETERS
     'aircraft_model': 'jobyS4',  # This is the default aircraft type, if aircraft type is given with the schedule,
@@ -172,7 +182,7 @@ aircraft_params = {
 
     # TAKE-OFF, LANDING, AND TURNAROUND TIME PARAMETERS
     # ------------------------------------------------
-    'ground_taxi_speed': 3.67,  # ft/s
+    'ground_taxi_speed': ground_taxi_speed,
     'time_passenger_embark_disembark': 60 * 0,  # secs
     'time_pre_charging_processes': 0,  # sec
     'time_charging_plug_disconnection': 0,  # sec
@@ -204,7 +214,7 @@ aircraft_params = {
     'charging_time_dist': {
         'distribution_name': 'expon',
         'parameters': {
-            'scale': 60 * 10
+            'scale': 60 * 12
             # 'param3': None,
             # 'param4': None
         },
@@ -212,12 +222,12 @@ aircraft_params = {
         'max_charge_duration': 60 * 30,  # sec. This parameter is used as the max charge time for the charging
         # time distribution generation.
     },
-    'aircraft_energy_consumption_data_folder_path': f'{cwd}/input/aircraft_energy_consumption',
+    'aircraft_energy_consumption_data_folder_path': f'{str(cwd)}/input/aircraft_energy_consumption',
     'min_reserve_soc': 20  # This is the minimum acceptable SoC that the aircraft should have at the end of the mission.
 }
 
 output_params = {
-    'output_folder_path': f'{cwd}/output/test_only_aircraft',
+    'output_folder_path': f'{str(cwd.parent.parent)}/output/test_only_aircraft',
     'config_output_file_name': 'config',
     'performance_metrics_output_file_name': 'performance_metrics',
 }

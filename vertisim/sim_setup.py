@@ -195,8 +195,7 @@ class SimSetup:
             passenger_distributions=self.passenger_distributions,
             max_flight_waiting_time=self.sim_params['max_passenger_waiting_time'],
             charging_interuption=self.sim_params['interuptive_approach'],
-            charger_efficiency=self.vertiport_params['charger_efficiency'],
-            charger_max_charge_rate=self.vertiport_params['charger_max_charge_rate'],
+            vertiport_params=self.vertiport_params,
             min_reserve_soc=self.aircraft_params['min_reserve_soc'],
             event_saver=self.event_saver
         )

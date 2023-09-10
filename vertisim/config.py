@@ -105,7 +105,7 @@ class VertiportConfig:
             # this simulator is FIFO.
             fato_resourse = simpy.PriorityResource(self.env, 1)
             # Put the FATO resources to the fato store.
-            fato_store.put(FatoResource(fato_id, fato_resourse))
+            fato_store.put(Resource(fato_id, fato_resourse))
         return fato_store
 
     def add_taxiway_nodes_to_store(self):
@@ -140,22 +140,22 @@ class TaxiOperationsConfig:
     # is_simultaneous_taxi_and_landing_allowed = True
 
 
-class FatoResource:
+class Resource:
     """
     Creates an object to store a resourse with its ID. Simpy Resources doesn't
     have any identifying names/IDs. So, we need to create a new class to define IDs to resources.
 
     Attributes
     ----------
-    fato_id : str
-        ID of a FATO pad
-    fato_resource : simpy Resource
+    id : str
+        ID of the resource
+    resource : simpy Resource
         simpy resource for FATO pads
     """
 
-    def __init__(self, fato_id, fato_resource):
-        self.fato_id = fato_id
-        self.fato_resource = fato_resource
+    def __init__(self, id, resource):
+        self.id = id
+        self.resource = resource
 
 
 class ParkingPadAndChargerResource:

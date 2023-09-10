@@ -150,7 +150,6 @@ class AircraftArrivalSetup:
                             time_charging=sec_to_ms(self.aircraft_params['time_charging']),
                             event_saver=self.event_saver
                             )
-
         self.env.process(self.vertiport_manager.simulate_aircraft_arrival_process(aircraft))
 
     # def check_aircraft_arrival_input(self):

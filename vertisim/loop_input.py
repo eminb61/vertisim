@@ -18,18 +18,20 @@ def loop_input(passenger_arrival_mu,
                charge_time_constant,
                waiting_time_threshold,
                vertiport_layout,
-               only_aircraft_sim):
+               only_aircraft_sim,
+               simultaneous_taxi_and_take_off,
+               output_path):
     sim_params = {
         'sim_time': 60 * 60 * 100,  # seconds
         'arrival_priority': 1,  # Lower the value higher the priority
         'departure_priority': 1,  # Lower the value higher the priority
-        'simultaneous_taxi_and_take_off': True,
+        'simultaneous_taxi_and_take_off': simultaneous_taxi_and_take_off,
         'initial_parking_occupancy': 0,  # Rate of the parking spaces that are occupied with aircraft at the beginning of the sim.
         'num_initial_passengers': 0,   # TODO: of passengers at the vertiport at the beginning of the simulation.
         'random_seed': 41,
         'max_passenger_waiting_time': waiting_time_threshold,  # seconds
         'interuptive_approach': False,
-        'save_trajectories': True, # If True, then the simulator will save the trajectories of the aircraft and passengers.
+        'save_trajectories': False, # If True, then the simulator will save the trajectories of the aircraft and passengers.
         # For more details see the paper section ..., #TODO: Not implemented yet. Keep it False.
         'only_aircraft_simulation': only_aircraft_sim,  # If True, then the simulation will only simulate aircraft turnaround.
         'default_aircraft': True,  # If True, then the simulation will use the default aircraft parameters.
@@ -61,7 +63,7 @@ def loop_input(passenger_arrival_mu,
         # depending on the distribution you use.
         'passenger_arrival_process': {
             'passenger_interarrival_constant': passenger_interarrival_constant,  # If not None, then the passenger arrival process will be created by the constant.
-            'num_passengers': 200,  # Number of passengers to be generated
+            'num_passengers': 400,  # Number of passengers to be generated
             'passenger_arrival_distribution': {
                 'distribution_name': 'expon',
                 'parameters': {
@@ -105,7 +107,7 @@ def loop_input(passenger_arrival_mu,
                 # }
             },
             'aircraft_interarrival_constant': aircraft_interarrival_constant,  # If not None, then the aircraft arrival process will be created by the constant.
-            'num_aircraft': 100,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
+            'num_aircraft': 400,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
             'num_passengers': None,  # If num_aircraft is defined, this can be None because num_aircraft will overwrite. 
             'min_init_soc': 20,  # Minimum initial SOC of the aircraft at the arrival to the vertiport
             'max_init_soc': 50,  # Maximum initial SOC of the aircraft at the arrival to the vertiport
@@ -131,13 +133,15 @@ def loop_input(passenger_arrival_mu,
         'num_chargers': 20,
         'charger_max_charge_rate': 480,  # kW # TODO: Utilize this parameter when creating battery model.
         'charger_efficiency': 0.90,
-        'shared_charger_sets': None
+        'shared_charger_sets': None,
         # # Note: PARK IDs should match with the excel/csv file PARK IDs.
         # shared_charger_sets = {
         #     1: ['PARK11', 'PARK12'],
         #     2: ['PARK12', 'PARK13'],
         #     3: ['PARK13', 'PARK14']
         # },
+        'landing_fato_ids': None, #['FATO1'],
+        'takeoff_fato_ids': None #['FATO2']
     }
 
     # Passenger parameters
@@ -172,7 +176,7 @@ def loop_input(passenger_arrival_mu,
 
     numbers = re.findall(r'\d+', vertiport_params['layout'])
     if numbers[1] != '1':
-        ground_taxi_speed = 5  # ft/sec
+        ground_taxi_speed = 3.67  # ft/sec
     else:
         ground_taxi_speed = 10**10  # ft/sec
     # Aircraft parameters
@@ -233,9 +237,9 @@ def loop_input(passenger_arrival_mu,
     }
 
     output_params = {
-        'output_folder_path': f'{str(cwd.parent.parent)}/output/test_only_aircraft',
+        'output_folder_path': f'{str(cwd.parent.parent)}/output/{output_path}',
         'config_output_file_name': 'config',
-        'performance_metrics_output_file_name': 'performance_metrics',
+        'performance_metrics_output_file_name': 'performance_metrics_full_network',
     }
 
     # ----------------------------------------------------------

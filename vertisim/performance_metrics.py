@@ -212,6 +212,9 @@ class PerformanceMetrics:
         total_taxi_time = sum(self.aircraft_taxi_times[0].values())
         total_aircraft = len(self.aircraft_taxi_times[0].values())
         self.performance_metrics['average_taxi_time'] = round(ms_to_min(total_taxi_time / total_aircraft), 2)
+        self.performance_metrics['taxi_time']['mean'] = round(ms_to_min(total_taxi_time / total_aircraft), 2)
+        self.performance_metrics['taxi_time']['max'] = round(ms_to_min(np.max(list(self.aircraft_taxi_times[0].values()))), 2)
+        self.performance_metrics['taxi_time']['min'] = round(ms_to_min(np.min(list(self.aircraft_taxi_times[0].values()))), 2)
 
     def compute_turnaround_duration(self):
         # Computes the average aircraft turnaround time
@@ -462,6 +465,19 @@ class PerformanceMetrics:
         total_aircraft_at_each_hour = self.compute_aircraft_throughput_for_each_hour()
         total_aircraft_at_each_hour = list(total_aircraft_at_each_hour.values())
 
+    def print_taxi_time_stats(self):
+        print("Taxi time statistics in minutes:")
+        print("-----------------------------")
+        df = pd.DataFrame(
+            {
+                'mean': [self.performance_metrics['taxi_time']['mean']],
+                'max': [self.performance_metrics['taxi_time']['max']],
+                'min': [self.performance_metrics['taxi_time']['min']]
+            }
+        )
+        print(df)
+        print("")
+
     def print_aircraft_throughput_stats_for_each_hr_verbose(self):
         print("Aircraft throughput statistics for each hour:")
         print("-----------------------------")
@@ -522,6 +538,7 @@ class PerformanceMetrics:
         self.print_aircraft_arrival_queue_count_stats()
         self.print_aircraft_departure_queue_count_stats()
         self.print_aircraft_arrival_queue_waiting_times_stats()
+        self.print_taxi_time_stats()
         self.print_total_simulated_time()
         self.print_total_aircraft_throughput()
         self.print_aircraft_throughput_stats_for_each_hr_verbose()

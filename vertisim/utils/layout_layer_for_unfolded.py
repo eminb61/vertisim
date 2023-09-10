@@ -8,7 +8,8 @@ import os
 
 def circle(row, object_name):
     row['alt_m'] = 0
-    p = Point([row[f'{object_name}_lng'], row[f'{object_name}_lat'], row['alt_m']])
+    # p = Point([row[f'{object_name}_lng'], row[f'{object_name}_lat'], row['alt_m']])
+    p = (row[f'{object_name}_lng'], row[f'{object_name}_lat'], row['alt_m'])
     n_points = 20
     diameter = row[f'{object_name}_diameter_ft']
     d_m = diameter
@@ -34,11 +35,11 @@ def create_vertiport_layout_layer_for_unfolded(df1, df2, df3, fato='fato', park=
 def save_vertiport_layout_layer_for_unfolded(df1, df2, df3, layout_type):
     concatenated_frame = create_vertiport_layout_layer_for_unfolded(df1, df2, df3)
     gdp = gpd.GeoDataFrame(concatenated_frame, geometry='polygon')
-    os.makedirs('output', exist_ok=True)
-    layout_path = f'output/{layout_type}.json'
+    os.makedirs('../../output', exist_ok=True)
+    layout_path = f'../../output/{layout_type}.json'
     file_path = os.path.join(os.getcwd(), layout_path)
     if not os.path.exists(file_path):
 
         # print(f"removed {file_path}")
-        gdp.to_file(filename=f'output/{layout_type}.json', driver="GeoJSON")
+        gdp.to_file(filename=f'../../output/{layout_type}.json', driver="GeoJSON")
     # print(f"Saved {layout_path}")
