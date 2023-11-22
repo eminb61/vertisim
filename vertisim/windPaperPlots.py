@@ -6,11 +6,17 @@ import numpy as np
 import pandas as pd
 from .utils.vectorMath import heading_to_vector, lat_long_to_heading
 import matplotlib.colors as mcolors
+import matplotlib.patches as patches
+import sqlite3
+import pandas as pd
+import seaborn as sns
+from math import pi
+import json
 
 
-# --- MEAN, MIN, MAX, STD for each day of SF Bay Area Wind Data
+# --- MEAN, MIN, MAX, STD for each day of SJC SFO Wind Data
 # 09/01/2022 - 08/22/2023, 366 days, September to August
-wdp = WindDataProcessor('vertisim/input/airspace/SJC_SFO_wind_data.csv')
+wdp = WindDataProcessor('vertisim/vertisim/input/airspace/SJC_SFO_wind_data.csv')
 data = wdp.wind_data
 data['date'] = data['datetime'].dt.date
 
@@ -25,7 +31,6 @@ SJC_SFO_heading = lat_long_to_heading(SJC_lat_long[0], SJC_lat_long[1], SFO_lat_
 SFO_SJC_route_vector = heading_to_vector(SFO_SJC_heading)
 SJC_SFO_route_vector = heading_to_vector(SJC_SFO_heading)
 
-# Function to plot wind data for a given location
 def plot_wind_speeds(location_data, location_name):
     daily_stats = location_data.groupby('date')['windspeed'].agg(['mean', 'min', 'max', 'std'])
     dates = [date for date, stats in daily_stats.iterrows()] 
@@ -41,7 +46,7 @@ def plot_wind_speeds(location_data, location_name):
     plt.plot(dates, max_wind_speeds, color='lightblue', label='Max Wind Speed')
 
     # thresholds
-    plt.axhline(y=12.86, color='#CC0000', linestyle='-', label='Cancellation Threshold')
+    # plt.axhline(y=12.86, color='#CC0000', linestyle='-', label='Cancellation Threshold')
     plt.axhline(y=10.29, color='#FF6666', linestyle='-', label='Separation II Threshold')
     plt.axhline(y=8.75, color='#FFCCCC', linestyle='-', label='Separation I Threshold')
 
@@ -59,9 +64,9 @@ def plot_wind_speeds(location_data, location_name):
 
 def plot_threshold_counts(location_data, location_name):
     # Define bins, labels, and colors for wind speed categories
-    bins = [0, 8.75, 10.29, 12.86, float('inf')]
-    labels = ['Nominal', 'Separation I', 'Separation II', 'Cancellation']
-    colors = ['#D0E4F7', '#A9CCE3', '#5499C7', '#154360']  # Blues from light to dark
+    bins = [0, 8.75, 10.29, float('inf')] # 12.86, float('inf')]
+    labels = ['Nominal', 'Separation I', 'Separation II'] # , 'Cancellation']
+    colors = ['#D0E4F7', '#A9CCE3', '#5499C7'] #, '#154360']  # Blues from light to dark
     
     location_data = location_data.copy()
     location_data['category'] = pd.cut(location_data['windspeed'], bins=bins, labels=labels, include_lowest=True)
@@ -108,10 +113,6 @@ def plot_wind_directions(location_data, location_name, route_name, route_heading
     daily_stats = location_data.groupby('date')
     dates = []
     cum_wind_dir = []
-    
-    light_blue_color = '#ADD8E6'
-    blue_color = '#0000FF'
-    dark_blue_color = '#00008B'
 
     # custom color map
     cmap = plt.cm.Blues 
@@ -149,11 +150,83 @@ def plot_wind_directions(location_data, location_name, route_name, route_heading
     plt.legend(title='Wind Direction Categories')
     plt.show()
 
-plot_wind_speeds(sfo_data, 'SFO')
-plot_threshold_counts(sfo_data, 'SFO')
-plot_wind_speeds(sjc_data, 'SJC')
-plot_threshold_counts(sjc_data, 'SJC')
-plot_wind_directions(sfo_data, 'SFO', 'SFO to SJC', SFO_SJC_route_vector)
-plot_wind_directions(sfo_data, 'SFO', 'SJC to SFO', SJC_SFO_route_vector)
-plot_wind_directions(sjc_data, 'SJC', 'SFO to SJC', SFO_SJC_route_vector)
-plot_wind_directions(sjc_data, 'SJC', 'SJC to SFO', SJC_SFO_route_vector)
+def energy_consumption_heatmap(flight_direction):
+    
+    db_path = 'sqlite/db/vertisimDatabase.sqlite'
+    conn = sqlite3.connect(db_path)
+    query = f'''
+    SELECT 
+        pm.EnergyConsumptionMean,
+        sim.Config
+    FROM 
+        PerformanceMetrics pm
+    JOIN 
+        Simulation sim ON pm.SimulationID = sim.SimulationID
+    WHERE 
+        pm.FlightDirection = '{flight_direction}'
+    '''
+    data = pd.read_sql_query(query, conn)
+    conn.close()
+    
+    wind_direction_mapping = {
+        0: "North",
+        90: "East",
+        180: "South",
+        270: "West"
+    }
+    
+    data['WindMagnitude'] = data['Config'].apply(lambda x: json.loads(x)['airspace_params']['wind_magnitude_mph'])
+    data['WindDirection'] = data['Config'].apply(lambda x: json.loads(x)['airspace_params']['wind_angle_degrees'])
+    data['WindDirection'] = data['WindDirection'].replace(wind_direction_mapping)
+    data.drop('Config', axis=1, inplace=True)
+
+    pivot_table = data.pivot_table(index='WindMagnitude', 
+                                   columns='WindDirection', 
+                                   values='EnergyConsumptionMean', 
+                                   aggfunc='first')
+    column_order = ["North", "West", "East", "South"]
+    y_axis_range = [50, 40, 30, 20, 10, 0]
+    pivot_table = pivot_table.reindex(column_order, axis=1)
+    pivot_table = pivot_table.reindex(y_axis_range)
+    
+    fig = plt.figure(figsize=(16, 8))
+    plt.rcParams['font.family'] = 'serif'
+    
+    # HEATMAP
+    ax1 = fig.add_subplot(121) 
+    sns.heatmap(pivot_table, annot=True, cmap='viridis', fmt=".2f", ax=ax1)
+    ax1.set_title(f'Energy Consumption {flight_direction}', pad=10)
+    ax1.set_xlabel('Wind Direction', labelpad=15)
+    ax1.set_ylabel('Wind Magnitude (mph)', labelpad=15)
+    ax1.tick_params(axis='y', rotation=0)
+    
+    # COMPASS
+    ax2 = fig.add_subplot(122, aspect='equal')
+    route_heading = SFO_SJC_heading if flight_direction == 'SFO_SJC' else SJC_SFO_heading
+    compass_scale = 0.7  # Scale down the compass elements
+    ax2.set_xlim(-compass_scale, compass_scale)
+    ax2.set_ylim(-compass_scale, compass_scale)
+    compass_labels = ['N', 'E', 'S', 'W']
+    for i, label in enumerate(compass_labels):
+        angle_rad = i * np.pi / 2
+        ax2.text(compass_scale * np.sin(angle_rad) * 0.9, compass_scale * np.cos(angle_rad) * 0.9, label, 
+                 horizontalalignment='center', verticalalignment='center', 
+                 fontdict={'size': 20, 'weight': 'bold'})
+    ax2.arrow(0, 0, compass_scale * np.sin(route_heading) * 0.6, compass_scale * np.cos(route_heading) * 0.6, 
+              head_width=0.05, head_length=0.05, fc='blue', ec='blue')
+    ax2.set_title(f'General Flight Direction {flight_direction}', pad=10)
+    ax2.axis('off')
+
+    plt.tight_layout()
+    plt.show()
+
+# plot_wind_speeds(sfo_data, 'SFO')
+# plot_threshold_counts(sfo_data, 'SFO')
+# plot_wind_speeds(sjc_data, 'SJC')
+# plot_threshold_counts(sjc_data, 'SJC')
+# plot_wind_directions(sfo_data, 'SFO', 'SFO to SJC', SFO_SJC_route_vector)
+# plot_wind_directions(sfo_data, 'SFO', 'SJC to SFO', SJC_SFO_route_vector)
+# plot_wind_directions(sjc_data, 'SJC', 'SFO to SJC', SFO_SJC_route_vector)
+# plot_wind_directions(sjc_data, 'SJC', 'SJC to SFO', SJC_SFO_route_vector)
+energy_consumption_heatmap('SFO_SJC')
+energy_consumption_heatmap('SJC_SFO')
