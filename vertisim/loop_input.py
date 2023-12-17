@@ -20,6 +20,8 @@ def loop_input(passenger_arrival_mu,
                vertiport_layout,
                only_aircraft_sim,
                simultaneous_taxi_and_take_off,
+               num_chargers,
+               shared_charger_sets,
                output_path):
     sim_params = {
         'sim_time': 60 * 60 * 100,  # seconds
@@ -130,10 +132,10 @@ def loop_input(passenger_arrival_mu,
         'vertiport_layout_file_path': f'{str(cwd)}/input/skyport_layouts/skyport_layout.xls',
         'layout': vertiport_layout,
         'num_security_check_servers': 12,
-        'num_chargers': 20,
+        'num_chargers': num_chargers,
         'charger_max_charge_rate': 480,  # kW # TODO: Utilize this parameter when creating battery model.
         'charger_efficiency': 0.90,
-        'shared_charger_sets': None,
+        'shared_charger_sets': shared_charger_sets,
         # # Note: PARK IDs should match with the excel/csv file PARK IDs.
         # shared_charger_sets = {
         #     1: ['PARK11', 'PARK12'],
