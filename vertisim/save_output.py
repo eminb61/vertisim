@@ -158,7 +158,8 @@ def save_output(trackers,
     mean_passenger_trasfer_time REAL,
     max_passenger_trasfer_time REAL,
     min_passenger_trasfer_time REAL,
-    total_simulated_time REAL
+    total_simulated_time REAL,
+    num_chargers INTEGER
     )''')
 
     if simulation_params['sim_params']['only_aircraft_simulation'] and simulation_params['aircraft_params']['time_charging']:
@@ -251,7 +252,8 @@ def save_output(trackers,
                    -1,
                    -1,
                    -1,
-                   performance_metrics['total_simulated_time'])]
+                   performance_metrics['total_simulated_time'],
+                   simulation_params['vertiport_params']['num_chargers'])]
     elif simulation_params['sim_params']['only_aircraft_simulation']:
         values = [(sim_id,
                    simulation_params['sim_params']['arrival_priority'],
@@ -342,7 +344,8 @@ def save_output(trackers,
                    -1,
                    -1,
                    -1,
-                   performance_metrics['total_simulated_time'])]
+                   performance_metrics['total_simulated_time'],
+                   simulation_params['vertiport_params']['num_chargers'])]
     else:
         values = [(sim_id,
                    simulation_params['sim_params']['arrival_priority'],
@@ -434,11 +437,12 @@ def save_output(trackers,
                    performance_metrics['passenger_transfer_time']['mean'],
                    performance_metrics['passenger_transfer_time']['max'],
                    performance_metrics['passenger_transfer_time']['min'],
-                   performance_metrics['total_simulated_time'])]
+                   performance_metrics['total_simulated_time'],
+                   simulation_params['vertiport_params']['num_chargers'])]
 
     query = '''INSERT INTO performance_metrics 
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,
-        ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);'''
+        ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);'''
     c.executemany(query, values)
 
     conn.commit()
