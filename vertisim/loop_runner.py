@@ -18,16 +18,14 @@ def run_loops(passenger_arrival_process_,
               progress_bar,
               num_chargers,
               shared_charger_sets):
-    output_path = f'vertisim single vertiport paper/shared_chargers'
+    output_path = f'vertisim single vertiport paper/pier_tl'
 
     all_combinations = list(product(passenger_arrival_process_, 
                                     aircraft_arrival_process_, 
                                     max_passenger_waiting_time_, 
                                     charging_time_, 
                                     layouts_, 
-                                    only_aircraft_sim,
-                                    num_chargers,
-                                    shared_charger_sets))
+                                    only_aircraft_sim))
 
     for combination in all_combinations:
         (passenger_arrival_mu, 
@@ -35,9 +33,7 @@ def run_loops(passenger_arrival_process_,
          waiting_time_threshold, 
          charge_time, 
          vertiport_layout, 
-         sim_type,
-         num_chargers,
-         shared_charger_sets) = combination
+         sim_type) = combination
 
         loop_input(passenger_arrival_mu=passenger_arrival_mu, 
                    aircraft_arrival_mu=aircraft_arrival_mu,
@@ -58,18 +54,29 @@ def run_loops(passenger_arrival_process_,
 
 if __name__ == '__main__':
     passenger_arrival_process = [60]
-    aircraft_arrival_process = list(3600 / (np.arange(4, 22, 2)))
+    aircraft_arrival_process = list(3600 / (np.arange(4, 42, 2)))
     max_passenger_waiting_time = [600]
-    charging_time = list(np.arange(60 * 4, 60 * 20, 60 * 2))
-    layouts = ['clover_1_fato_6_park']
+    charging_time = [720]
+    # layouts = ['clover_2_fato_2_park_tl', 'clover_2_fato_4_park_tl', 'clover_2_fato_6_park_tl', 'clover_2_fato_8_park_tl',
+    #            'clover_2_fato_10_park_tl', 'clover_2_fato_12_park_tl', 'clover_2_fato_14_park_tl']
+    # layouts = ['linear_2_fato_2_park', 'linear_2_fato_4_park', 'linear_2_fato_6_park', 'linear_2_fato_8_park',
+    #            'linear_2_fato_10_park', 'linear_2_fato_12_park', 'linear_2_fato_14_park'] 
+    # layouts = ['clover_2_fato_2_park', 'clover_2_fato_4_park', 'clover_2_fato_6_park', 'clover_2_fato_8_park',
+    #            'clover_2_fato_10_park', 'clover_2_fato_12_park', 'clover_2_fato_14_park']   
+    layouts = ['pier_2_fato_2_park', 'pier_2_fato_4_park', 'pier_2_fato_6_park', 'pier_2_fato_8_park',
+               'pier_2_fato_10_park', 'pier_2_fato_12_park', 'pier_2_fato_14_park']
     only_aircraft_sim = [True]
 
-    shared_charger_sets = {
-        1: ['PARK11', 'PARK12', 'PARK13', 'PARK14', 'PARK15', 'PARK16'],
-    }
-    num_chargers = len(shared_charger_sets)
+    shared_charger_sets = None #{
+    #     1: ['PARK11'],
+    #     2: ['PARK12'],
+    #     3: ['PARK13'],
+    #     4: ['PARK14'],
+    #     5: ['PARK15', 'PARK16']
+    # }
+    num_chargers = 20 #len(shared_charger_sets)
 
-    total_runs = 30
+    total_runs = 40
     total_combinations = len(passenger_arrival_process) * len(aircraft_arrival_process) * len(max_passenger_waiting_time) * len(charging_time) * len(layouts) * len(only_aircraft_sim)
     total_iterations = total_runs * total_combinations
 

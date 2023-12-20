@@ -4,9 +4,11 @@ from vertiport_manager import VertiportManager
 
 
 def create_vertiport_layout(file_path,
-                            layout_type):
+                            layout_type,
+                            output_folder_path):
     return VertiportLayout(file_path,
-                           layout_type)
+                           layout_type,
+                           output_folder_path)
 
 
 def vertiport_config(env,

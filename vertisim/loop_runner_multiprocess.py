@@ -1,5 +1,6 @@
 from loop_input import *
 from multiprocessing import Process
+import numpy as np
 
 
 def run_loops(passenger_arrival_process_,
@@ -26,10 +27,10 @@ def run_loops(passenger_arrival_process_,
 
 if __name__ == '__main__':
 
-    passenger_arrival_process = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300]
-    aircraft_arrival_process = [60, 90, 120, 150, 180, 210, 240, 270, 300]
+    passenger_arrival_process = [30]
+    aircraft_arrival_process = list(3600 / (np.arange(4, 42, 2)))
     max_passenger_waiting_time = [600, 60 * 30]
-    charging_time = [60 * 5, 60 * 7, 60 * 10, 60 * 15]
+    charging_time = [720]
     layouts = ['clover_1_fato_1_park', 'clover_1_fato_2_park', 'clover_1_fato_3_park', 'clover_1_fato_4_park',
                'clover_1_fato_5_park', 'clover_1_fato_6_park', 'clover_1_fato_7_park', 'clover_1_fato_8_park']
 

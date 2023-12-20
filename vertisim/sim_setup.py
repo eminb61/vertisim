@@ -71,7 +71,8 @@ class SimSetup:
         # Create vertiport layout
         vertiport_layout = create_vertiport_layout(
             file_path=self.vertiport_params['vertiport_layout_file_path'],
-            layout_type=self.vertiport_params['layout']
+            layout_type=self.vertiport_params['layout'],
+            output_folder_path=self.output_params['output_folder_path']
         )
         if self.sim_params['verbose']:
             print("Success: Vertiport layout created.")

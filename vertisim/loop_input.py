@@ -129,7 +129,7 @@ def loop_input(passenger_arrival_mu,
     # Vertiport parameters
     # --------------------
     vertiport_params = {
-        'vertiport_layout_file_path': f'{str(cwd)}/input/skyport_layouts/skyport_layout.xls',
+        'vertiport_layout_file_path': f'{str(cwd)}/input/skyport_layouts/skyport_layout.xlsx',
         'layout': vertiport_layout,
         'num_security_check_servers': 12,
         'num_chargers': num_chargers,
@@ -178,7 +178,7 @@ def loop_input(passenger_arrival_mu,
 
     numbers = re.findall(r'\d+', vertiport_params['layout'])
     if numbers[1] != '1':
-        ground_taxi_speed = 3.67  # ft/sec
+        ground_taxi_speed = 5  # ft/sec
     else:
         ground_taxi_speed = 10**10  # ft/sec
     # Aircraft parameters
@@ -241,7 +241,7 @@ def loop_input(passenger_arrival_mu,
     output_params = {
         'output_folder_path': f'{str(cwd.parent.parent)}/output/{output_path}',
         'config_output_file_name': 'config',
-        'performance_metrics_output_file_name': 'performance_metrics_full_network',
+        'performance_metrics_output_file_name': 'performance_metrics',
     }
 
     # ----------------------------------------------------------

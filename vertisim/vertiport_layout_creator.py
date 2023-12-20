@@ -8,7 +8,7 @@ from utils.helpers import check_if_dataframe_is_empty
 
 
 class VertiportLayout:
-    def __init__(self, file_path: str, layout_type: str):
+    def __init__(self, file_path: str, layout_type: str, output_folder_path: str):
         self.file_path = file_path
         self.layout_type = layout_type
         self.G = nx.Graph()
@@ -16,6 +16,7 @@ class VertiportLayout:
         self.edge_list = []
         self.node_sizes = []
         self.color_map = []
+        self.output_folder_path = output_folder_path
 
         self.read_vertiport_layout()
         self.add_fato_nodes_to_graph()
@@ -28,10 +29,12 @@ class VertiportLayout:
         self.num_parking_pad = self.get_num_parking_pad()
         self.num_taxiway_nodes = self.get_num_taxi_nodes()
         self.num_edges = self.get_num_edges()
-        # save_vertiport_layout_layer_for_unfolded(self.fato_lat_lngs,
-        #                                          self.park_lat_lngs,
-        #                                          self.inters_lat_lngs,
-        #                                          self.layout_type)
+        # save_vertiport_layout_layer_for_unfolded(df1=self.fato_lat_lngs,
+        #                                          df2=self.park_lat_lngs,
+        #                                          df3=self.inters_lat_lngs,
+        #                                          height=0,
+        #                                          layout_type=self.layout_type,
+        #                                          output_folder_path=self.output_folder_path)
 
     def import_vertiport_layout(self) -> pd.DataFrame:
         """
@@ -50,8 +53,12 @@ class VertiportLayout:
         self.fato_ids = np.array(df[df['fato_nodes'].notna()]['fato_nodes'])
         self.fato_nodes = df[df['fato_nodes'].notna()][['fato_nodes', 'fato_x', 'fato_y', 'fato_diameter_ft']]
         self.approach_fix_lat_lng = df[df['fato_nodes'].notna()][['fato_nodes', 'approach_fix_lat', 'approach_fix_lng']]
+        # Rename approach_fix_lng column to approach_fix_lon
+        self.approach_fix_lat_lng.rename(columns={'approach_fix_lng': 'approach_fix_lon'}, inplace=True)
         self.departure_fix_lat_lng = df[df['fato_nodes'].notna()][
             ['fato_nodes', 'departure_fix_lat', 'departure_fix_lng']]
+        # Rename departure_fix_lng column to departure_fix_lon
+        self.departure_fix_lat_lng.rename(columns={'departure_fix_lng': 'departure_fix_lon'}, inplace=True)
 
         self.parking_pad_ids = np.array(df[df['parking_pad_nodes'].notna()]['parking_pad_nodes'])
         self.parking_pad_nodes = df[df['parking_pad_nodes'].notna()][
@@ -63,14 +70,20 @@ class VertiportLayout:
 
         self.fato_lat_lngs = df[df['fato_nodes'].notna()][['fato_nodes', 'fato_lat', 'fato_lng', 'fato_diameter_ft']]
         self.fato_lat_lngs.set_index('fato_nodes', inplace=True)
+        # Rename fato_lng column to fato_lon
+        self.fato_lat_lngs.rename(columns={'fato_lng': 'fato_lon'}, inplace=True)
 
         self.park_lat_lngs = df[df['parking_pad_nodes'].notna()][[
             'parking_pad_nodes', 'parking_pad_lat', 'parking_pad_lng', 'parking_pad_diameter_ft']]
         self.park_lat_lngs.set_index('parking_pad_nodes', inplace=True)
+        # Rename parking_pad_lng column to parking_pad_lon
+        self.park_lat_lngs.rename(columns={'parking_pad_lng': 'parking_pad_lon'}, inplace=True)
 
         self.inters_lat_lngs = df[df['taxi_ramp_intersection_nodes'].notna()][[
             'taxi_ramp_intersection_nodes', 'inters_lat', 'inters_lng', 'inters_diameter_ft']]
         self.inters_lat_lngs.set_index('taxi_ramp_intersection_nodes', inplace=True)
+        # Rename inters_lng column to inters_lon
+        self.inters_lat_lngs.rename(columns={'inters_lng': 'inters_lon'}, inplace=True)
 
     def get_num_fato(self) -> int:
         return len(self.fato_ids)

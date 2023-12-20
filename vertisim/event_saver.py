@@ -144,8 +144,8 @@ class EventSaver:
             time = self.is_time_overlapping(time=time, agent_type=agent_type)
             if agent_type == 'aircraft':
                 self.aircraft_agent_trajectory[time]['tail_number'] = f'{agent_type}{agent_id}'
-                self.aircraft_agent_trajectory[time]['latitude'] = 37.629771
-                self.aircraft_agent_trajectory[time]['longitude'] = -122.370966
+                self.aircraft_agent_trajectory[time]['latitude'] = 33.93396869115835
+                self.aircraft_agent_trajectory[time]['longitude'] = -118.39769710974213
                 self.aircraft_agent_trajectory[time]['location'] = 'created_in_voa'
                 self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
             elif agent_type == 'passenger':
@@ -184,7 +184,7 @@ class EventSaver:
                 self.vertiport_layout.approach_fix_lat_lng.fato_nodes == landing_fato_id
                 ]
             self.aircraft_agent_trajectory[time]['latitude'] = approach_fix_lat_lng.approach_fix_lat.values[0]
-            self.aircraft_agent_trajectory[time]['longitude'] = approach_fix_lat_lng.approach_fix_lng.values[0]
+            self.aircraft_agent_trajectory[time]['longitude'] = approach_fix_lat_lng.approach_fix_lon.values[0]
             self.aircraft_agent_trajectory[time]['location'] = 'final_approach_fix'
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
@@ -204,7 +204,7 @@ class EventSaver:
             self.aircraft_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lat']
             self.aircraft_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lng']
+                self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lon']
             self.aircraft_agent_trajectory[time]['location'] = assigned_fato_id
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
@@ -224,7 +224,7 @@ class EventSaver:
             self.aircraft_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lat']
             self.aircraft_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lng']
+                self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lon']
             self.aircraft_agent_trajectory[time]['location'] = 'landed'
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
@@ -244,8 +244,8 @@ class EventSaver:
             self.aircraft_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.park_lat_lngs.loc[parking_pad_id]['parking_pad_lat']
             self.aircraft_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.park_lat_lngs.loc[parking_pad_id]['parking_pad_lng']
-            self.aircraft_agent_trajectory[time]['location'] = 'parked'
+                self.vertiport_layout.park_lat_lngs.loc[parking_pad_id]['parking_pad_lon']
+            self.aircraft_agent_trajectory[time]['location'] = parking_pad_id
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
     def save_fato_arrival_info(self, assigned_fato_id: str, agent_id: int, agent_type: str,
@@ -267,7 +267,7 @@ class EventSaver:
                 self.aircraft_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lat']
                 self.aircraft_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lng']
+                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lon']
                 self.aircraft_agent_trajectory[time]['location'] = assigned_fato_id
                 self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
             elif agent_type == 'passenger':
@@ -275,7 +275,7 @@ class EventSaver:
                 self.passenger_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lat']
                 self.passenger_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lng']
+                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lon']
                 self.passenger_agent_trajectory[time]['location'] = assigned_fato_id
             else:
                 raise ValueError('agent_type must be either aircraft or passenger')
@@ -299,7 +299,7 @@ class EventSaver:
                 self.aircraft_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lat']
                 self.aircraft_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lng']
+                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lon']
                 self.aircraft_agent_trajectory[time]['location'] = 'take_off'
                 self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
             elif agent_type == 'passenger':
@@ -307,7 +307,7 @@ class EventSaver:
                 self.passenger_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lat']
                 self.passenger_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lng']
+                    self.vertiport_layout.fato_lat_lngs.loc[assigned_fato_id]['fato_lon']
                 self.passenger_agent_trajectory[time]['location'] = 'take_off'
             else:
                 raise ValueError('agent_type must be either aircraft or passenger')
@@ -330,7 +330,7 @@ class EventSaver:
                     self.vertiport_layout.departure_fix_lat_lng.fato_nodes == take_off_fato_id
                     ]
                 self.aircraft_agent_trajectory[time]['latitude'] = departure_fix_lat_lng.departure_fix_lat.values[0]
-                self.aircraft_agent_trajectory[time]['longitude'] = departure_fix_lat_lng.departure_fix_lng.values[0]
+                self.aircraft_agent_trajectory[time]['longitude'] = departure_fix_lat_lng.departure_fix_lon.values[0]
                 self.aircraft_agent_trajectory[time]['location'] = 'departure_fix'
                 self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
             elif agent_type == 'passenger':
@@ -339,7 +339,7 @@ class EventSaver:
                     self.vertiport_layout.departure_fix_lat_lng.fato_nodes == take_off_fato_id
                     ]
                 self.passenger_agent_trajectory[time]['latitude'] = departure_fix_lat_lng.departure_fix_lat.values[0]
-                self.passenger_agent_trajectory[time]['longitude'] = departure_fix_lat_lng.departure_fix_lng.values[0]
+                self.passenger_agent_trajectory[time]['longitude'] = departure_fix_lat_lng.departure_fix_lon.values[0]
                 self.passenger_agent_trajectory[time]['location'] = 'departure_fix'
             else:
                 raise ValueError('agent_type must be either aircraft or passenger')
@@ -362,7 +362,7 @@ class EventSaver:
                 self.aircraft_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.inters_lat_lngs.loc[node]['inters_lat']
                 self.aircraft_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.inters_lat_lngs.loc[node]['inters_lng']
+                    self.vertiport_layout.inters_lat_lngs.loc[node]['inters_lon']
                 self.aircraft_agent_trajectory[time]['location'] = node
                 self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
             elif agent_type == 'passenger':
@@ -370,7 +370,7 @@ class EventSaver:
                 self.passenger_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.inters_lat_lngs.loc[node]['inters_lat']
                 self.passenger_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.inters_lat_lngs.loc[node]['inters_lng']
+                    self.vertiport_layout.inters_lat_lngs.loc[node]['inters_lon']
                 self.passenger_agent_trajectory[time]['location'] = node
             else:
                 raise ValueError('agent_type must be either aircraft or passenger')
@@ -393,7 +393,7 @@ class EventSaver:
             self.aircraft_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lat']
             self.aircraft_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lng']
+                self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lon']
             self.aircraft_agent_trajectory[time]['location'] = event
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
@@ -415,7 +415,7 @@ class EventSaver:
             self.aircraft_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lat']
             self.aircraft_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lng']
+                self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lon']
             self.aircraft_agent_trajectory[time]['location'] = event
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
@@ -440,8 +440,8 @@ class EventSaver:
             self.aircraft_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.park_lat_lngs.loc[parking_pad_id]['parking_pad_lat']
             self.aircraft_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.park_lat_lngs.loc[parking_pad_id]['parking_pad_lng']
-            self.aircraft_agent_trajectory[time]['location'] = 'parked'
+                self.vertiport_layout.park_lat_lngs.loc[parking_pad_id]['parking_pad_lon']
+            self.aircraft_agent_trajectory[time]['location'] = parking_pad_id
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
     def save_turnaround_info(self, charging_location: str, agent_id: int, agent_type: str,
@@ -463,7 +463,7 @@ class EventSaver:
                 self.aircraft_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lat']
                 self.aircraft_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lng']
+                    self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lon']
                 self.aircraft_agent_trajectory[time]['location'] = 'ready_for_leaving'
                 self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
             elif agent_type == 'passenger':
@@ -471,7 +471,7 @@ class EventSaver:
                 self.passenger_agent_trajectory[time]['latitude'] = \
                     self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lat']
                 self.passenger_agent_trajectory[time]['longitude'] = \
-                    self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lng']
+                    self.vertiport_layout.park_lat_lngs.loc[charging_location]['parking_pad_lon']
                 self.passenger_agent_trajectory[time]['location'] = 'ready_for_leaving'
 
     def save_pushback_info(self, pushback_location: str, agent_id: int, aircraft_model: str = None) -> None:
@@ -490,7 +490,7 @@ class EventSaver:
             self.aircraft_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.park_lat_lngs.loc[pushback_location]['parking_pad_lat']
             self.aircraft_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.park_lat_lngs.loc[pushback_location]['parking_pad_lng']
+                self.vertiport_layout.park_lat_lngs.loc[pushback_location]['parking_pad_lon']
             self.aircraft_agent_trajectory[time]['location'] = 'Pushback_time'
             self.aircraft_agent_trajectory[time]['aircraft_model'] = aircraft_model
 
@@ -670,7 +670,7 @@ class EventSaver:
             self.passenger_agent_trajectory[time]['latitude'] = \
                 self.vertiport_layout.park_lat_lngs.loc[aircraft.parking_space_id]['parking_pad_lat']
             self.passenger_agent_trajectory[time]['longitude'] = \
-                self.vertiport_layout.park_lat_lngs.loc[aircraft.parking_space_id]['parking_pad_lng']
+                self.vertiport_layout.park_lat_lngs.loc[aircraft.parking_space_id]['parking_pad_lon']
             self.passenger_agent_trajectory[time]['location'] = f'boarding_finish_tail_number_{aircraft.tail_number}'
 
     def is_time_overlapping(self, time: int, agent_type: str) -> int:

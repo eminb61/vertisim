@@ -40,13 +40,15 @@ def create_trajectory_json(df: pd.DataFrame, agent_type: str, only_aircraft_simu
     collection = create_collection_template()
     df['alt_m'] = 0
 
-    if only_aircraft_simulation:
-        return None
+    # if only_aircraft_simulation:
+    #     return None
     
     if agent_type == 'aircraft':
         df1_grouped = df.groupby(by='tail_number')
     elif agent_type == 'passenger' and not only_aircraft_simulation:
         df1_grouped = df.groupby(by='passenger_id')
+    elif agent_type == 'passenger':
+        return
     else:
         raise ValueError('The agent_type is not supported. It should be either aircraft or passenger.')
 

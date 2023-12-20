@@ -96,14 +96,14 @@ network_and_demand = {
             # }
         },
         'aircraft_interarrival_constant': None,  # If not None, then the aircraft arrival process will be created by the constant.
-        'num_aircraft': 120,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
+        'num_aircraft': 200,  # Number of aircraft in the simulation. If None, then the required number of aircraft will be estimated from the num_passengers.
         'num_passengers': None,  # If num_aircraft is defined, this can be None because num_aircraft will overwrite. 
         'min_init_soc': 20,  # Minimum initial SOC of the aircraft at the arrival to the vertiport
         'max_init_soc': 50,  # Maximum initial SOC of the aircraft at the arrival to the vertiport
         'aircraft_arrival_distribution': {
             'distribution_name': 'expon',
             'parameters': {
-                'scale': 3600/30  # seconds
+                'scale': 3600/40  # seconds
                 # 'param3': None,
                 # 'param4': None
             },
@@ -116,8 +116,8 @@ network_and_demand = {
 # Vertiport parameters
 # --------------------
 vertiport_params = {
-    'vertiport_layout_file_path': f'{str(cwd)}/input/skyport_layouts/skyport_layout.xls',
-    'layout': 'linear_2_fato_10_park',
+    'vertiport_layout_file_path': f'{str(cwd)}/input/skyport_layouts/skyport_layout.xlsx',
+    'layout': 'clover_2_fato_14_park_tl',
     'num_security_check_servers': 12,
     'num_chargers': 20,
     'charger_max_charge_rate': 480,  # kW # TODO: Utilize this parameter when creating battery model.
@@ -129,8 +129,8 @@ vertiport_params = {
     #     2: ['PARK12', 'PARK13'],
     #     3: ['PARK13', 'PARK14']
     # },
-    'landing_fato_ids': None, #['FATO1'],
-    'takeoff_fato_ids': None #['FATO2']    
+    'landing_fato_ids': ['FATO1'],
+    'takeoff_fato_ids': ['FATO2']    
 }
 
 # Passenger parameters
@@ -167,7 +167,7 @@ passenger_params = {
 # -------------------
 numbers = re.findall(r'\d+', vertiport_params['layout'])
 if numbers[1] != '1':
-    ground_taxi_speed = 3.67 # 3.67  # ft/sec
+    ground_taxi_speed = 5 # 3.67  # ft/sec
 else:
     ground_taxi_speed = 10**10  # ft/sec
 
