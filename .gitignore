@@ -133,3 +133,29 @@ dmypy.json
 
 # MacOS Random Files
 ._*
+
+# ============================================================================
+# RL fleet-management framework: run artifacts, configs, and generated data
+# (the framework source is tracked; the items below are reproduced locally)
+# ============================================================================
+
+# Model checkpoints, distance cache, and training/eval logs
+/models/
+/cache/
+
+# Evaluation / baseline result tables and the generated validation figure
+/eval_*.csv
+/myopic_ip_results.csv
+/rl_validation_all_training.pdf
+
+# Experiment configuration
+/config_2vp_rl.json
+
+# Local orchestration scripts (contain machine-specific paths)
+/cont_pipeline.sh
+/run_pipeline.sh
+
+# Generated passenger-demand realizations for the 2-vertiport scenario
+/vertisim/input/passenger/lax_dtla_2vp_test/
+/vertisim/input/passenger/lax_dtla_2vp_train/
+/vertisim/input/passenger/passenger_arrival_rates_lax_dtla_rl.csv

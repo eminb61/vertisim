@@ -610,6 +610,12 @@ def expected_pax_arrivals(arrival_df, demand_type, current_time, look_ahead_time
     destination : str
         Destination vertiport id.
     """
+    if look_ahead_time == 0:
+        return 0
+
+    if demand_type == 'rate_based' and 'time_sec' not in arrival_df.columns:
+        demand_type = 'scheduled'
+
     if demand_type == 'rate_based':
         # Find the current time interval
         interval = arrival_df[arrival_df['time_sec'] <= ms_to_sec(current_time)].iloc[-1]

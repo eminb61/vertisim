@@ -133,9 +133,12 @@ class ActionMask:
                 if aircraft_soc[idx] < soc_required:
                     mask[idx, dest_index] = 0  # Mask action due to insufficient SoC        
 
-        # Process enforced flights if required
+        # Process enforced flights if required (forced dispatch when spill imminent).
+        # Can be disabled via external_optimization_params.enforce_flights=False so the
+        # RL agent learns dispatch itself (validity masking still applies).
         if "waiting_time_bins" in self.config['sim_params']['simulation_states']['vertiport_states'] and \
-                self.config['sim_params']['algorithm'] not in ['RandomPolicy', 'VertiSimHeuristics']:
+                self.config['sim_params']['algorithm'] not in ['RandomPolicy', 'VertiSimHeuristics'] and \
+                self.config['external_optimization_params'].get('enforce_flights', True):
             mask = self.process_enforced_flights(mask, aircraft_soc, aircraft_location, flight_soc_required_map, fly_mask)
 
         return mask.flatten().tolist()
@@ -345,9 +348,12 @@ class ActionMask:
                 # Update the mask
                 mask[final_aircraft_indices, dest_index] = 1
 
-        # Process enforced flights if required
+        # Process enforced flights if required (forced dispatch when spill imminent).
+        # Can be disabled via external_optimization_params.enforce_flights=False so the
+        # RL agent learns dispatch itself (validity masking still applies).
         if "waiting_time_bins" in self.config['sim_params']['simulation_states']['vertiport_states'] and \
-                self.config['sim_params']['algorithm'] not in ['RandomPolicy', 'VertiSimHeuristics']:
+                self.config['sim_params']['algorithm'] not in ['RandomPolicy', 'VertiSimHeuristics'] and \
+                self.config['external_optimization_params'].get('enforce_flights', True):
             mask = self.process_enforced_flights(mask, aircraft_soc, aircraft_location, flight_soc_required_map, fly_mask)
 
         return mask.flatten().tolist()
